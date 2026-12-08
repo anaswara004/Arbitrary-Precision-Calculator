@@ -8,6 +8,8 @@
 #define FAILURE -1
 
 extern int flag;
+extern int sign1;
+extern int sign2;
 
 typedef struct node
 {
@@ -43,5 +45,6 @@ int list_compare(Dlist *head1,Dlist *head2);
 
 void print_list(Dlist *head);
 
+int dl_delete_list(Dlist **head, Dlist **tail);
 
 #endif
