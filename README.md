@@ -12,7 +12,7 @@ The calculator performs addition, subtraction, multiplication, and division usin
 
 - **Addition (+):** Performs addition of large integers using carry propagation.
 - **Subtraction (-):** Performs subtraction using borrowing and handles negative results.
-- **Multiplication (*):** Performs multiplication of large integers.
+- **Multiplication (x):** Performs multiplication of large integers.
 - **Division (/):** Performs integer division to obtain the quotient.
 - **Arbitrary-Length Input:** Supports integers larger than the range of standard C data types, subject to available memory.
 - **Dynamic Memory Allocation:** Allocates memory for linked list nodes based on the number of digits.
@@ -51,7 +51,6 @@ Arbitrary-Precision-Calculator/
 └── .gitignore
 ```
 
-*Note: The file names shown above are illustrative. Refer to the actual project files for the exact structure.*
 
 ## Working Principle
 
