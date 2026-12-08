@@ -1,5 +1,7 @@
 #include "apc.h"
 int flag=0;
+int sign1 = 1;
+int sign2 = 1;
 int main(int argc,char *argv[])
 {
 	if(argc!=4)
@@ -15,7 +17,7 @@ int main(int argc,char *argv[])
 	
 	char operator=argv[2][0];
 
-	if( strlen(argv[2])!=1 || (operator!='+' && operator!='-' && operator!='*' && operator!='/'))
+	if( strlen(argv[2])!=1 || (operator!='+' && operator!='-' && operator!='*' && operator!='/' && operator!='x'))
 	{
 		printf("Invalid operator\n");
 		return FAILURE;
@@ -34,6 +36,7 @@ int main(int argc,char *argv[])
                 if(addition(&head1,&tail1,&head2,&tail2,&headR,&tailR)==FAILURE)
 				{
 					printf("Error : Addition failed\n");
+					return 0;
 				}
 				print_list(headR);
 				break;
@@ -46,6 +49,7 @@ int main(int argc,char *argv[])
 					if(subtraction(&head1,&tail1,&head2,&tail2,&headR,&tailR)==FAILURE)
 				    {
 					   printf("Error : Subtraction failed\n");
+					   return 0;
 				    }
 				    print_list(headR);
 				}
@@ -55,18 +59,28 @@ int main(int argc,char *argv[])
 					if(subtraction(&head2,&tail2,&head1,&tail1,&headR,&tailR)==FAILURE)
 					{
 						printf("Error : Subtraction failed\n");
+						return 0;
 					}
 					print_list(headR);
+					flag=0;
 				}
 				break;
+	
+			case 'x':
+			case 'X':
 
-			case '*':	
+			    if(sign1!=sign2)
+				{
+					flag=1;
+				}
 				/* call the function to perform the multiplication operation */
 				if(multiplication(&head1,&tail1,&head2,&tail2,&headR,&tailR)==FAILURE)
 				{
 					printf("Error : Multiplication failed\n");
+					return 0;
 				}
 				print_list(headR);
+				flag=0;
 				break;
 
 			case '/':	
@@ -74,6 +88,7 @@ int main(int argc,char *argv[])
 				if(division(&head1,&tail1,&head2,&tail2,&headR,&tailR)==FAILURE)
 				{
 					printf("Error : Division failed\n");
+					return 0;
 				}
 				print_list(headR);
 				break;
