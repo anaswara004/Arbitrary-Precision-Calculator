@@ -27,6 +27,27 @@ int dl_insert_last(Dlist **head, Dlist **tail, int data)
 
 int digit_to_list(Dlist **head1,Dlist **tail1,Dlist **head2,Dlist **tail2,char *argv[])
 {
+    if(argv[1][0] == '-')
+    {
+       sign1 = -1;
+       argv[1]++;
+    }
+    else if(argv[1][0] == '+')
+    {
+       argv[1]++;
+    }
+
+    if(argv[3][0] == '-')
+    {
+      sign2 = -1;
+      argv[3]++;
+    }
+    else if(argv[3][0] == '+')
+    {
+       argv[3]++;
+    }
+
+
 	char *str1=argv[1];
 	int i=0,data;
     
@@ -175,4 +196,22 @@ int list_compare(Dlist *head1, Dlist *head2)
             }
         }
     }
+}
+
+
+
+int dl_delete_list(Dlist **head, Dlist **tail)
+{
+    if(*head==NULL)
+    return FAILURE;
+    
+    Dlist *temp=*head;
+    
+    while(temp!=NULL)
+    {
+        (*head)=(*head)->next;
+        free(temp);
+        temp=*head;
+    }
+    return SUCCESS;
 }
