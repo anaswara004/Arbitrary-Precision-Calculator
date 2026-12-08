@@ -8,8 +8,8 @@
 #define FAILURE -1
 
 extern int flag;
-extern int sign1;
-extern int sign2;
+extern int sign1=1;
+extern int sign2=1;
 
 typedef struct node
 {
