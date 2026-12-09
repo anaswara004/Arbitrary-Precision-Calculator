@@ -196,6 +196,7 @@ int list_compare(Dlist *head1, Dlist *head2)
             }
         }
     }
+    return 0;
 }
 
 
