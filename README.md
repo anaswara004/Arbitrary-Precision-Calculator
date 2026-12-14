@@ -2,294 +2,462 @@
 
 ## Project Overview
 
-The **Arbitrary Precision Calculator (APC)** is a command-line calculator developed using the C programming language to perform arithmetic operations on integers of arbitrary length.
+The **Arbitrary Precision Calculator (APC)** is a command-line-based calculator developed using the C programming language to perform arithmetic operations on integers of arbitrary length.
 
-Unlike conventional arithmetic operations that are limited by the storage capacity of built-in data types such as `int` and `long`, this project handles large numbers by representing each digit as an individual node in a **Doubly Linked List**.
+In conventional C programming, built-in integer data types such as `int`, `long`, and `long long` have fixed storage capacities, which limit the size of numbers that can be represented. This project overcomes that limitation by representing each digit of a number as an individual node in a Doubly Linked List.
 
-The calculator performs addition, subtraction, multiplication, and division using digit-by-digit arithmetic operations. Dynamic memory allocation is used to create and manage linked list nodes based on the size of the input numbers.
+Instead of storing an entire number in a single variable, the calculator processes individual digits using linked list operations to perform arithmetic calculations.
 
-## Features
+The project supports four fundamental arithmetic operations: addition, subtraction, multiplication, and division. It also handles positive and negative operands by maintaining their signs separately from their numerical representation.
 
-- **Addition (+):** Performs addition of large integers using carry propagation.
-- **Subtraction (-):** Performs subtraction using borrowing and handles negative results.
-- **Multiplication (x):** Performs multiplication of large integers.
-- **Division (/):** Performs integer division to obtain the quotient.
-- **Arbitrary-Length Input:** Supports integers larger than the range of standard C data types, subject to available memory.
-- **Dynamic Memory Allocation:** Allocates memory for linked list nodes based on the number of digits.
-- **Command-Line Interface:** Accepts operands and operators through command-line arguments.
-- **Input Validation:** Validates command-line arguments, operators, and numeric operands.
+## Key Features
 
-## Technologies and Concepts Used
+- Performs arithmetic operations on integers of arbitrary length.
+- Implements addition, subtraction, multiplication, and division.
+- Supports positive and negative integer operands.
+- Uses Doubly Linked Lists to store individual digits.
+- Handles carry propagation during addition and multiplication.
+- Handles borrow propagation during subtraction.
+- Implements multiplication using partial products.
+- Implements division using repeated subtraction.
+- Performs magnitude comparison before arithmetic operations.
+- Removes unnecessary leading zeros from operands and results.
+- Validates command-line arguments and numeric operands.
+- Handles division-by-zero conditions.
+- Uses dynamic memory allocation for linked list operations.
 
-| Category | Technologies / Concepts |
-|---|---|
-| Programming Language | C |
-| Data Structure | Doubly Linked List |
-| Memory Management | Dynamic Memory Allocation (`malloc`, `free`) |
-| Pointer Concepts | Pointers and Double Pointers |
-| Arithmetic Logic | Carry and Borrow Operations |
-| Input Handling | Command-Line Arguments |
-| File Organization | Header Files and Modular Programming |
-| Build Tool | Makefile |
-| Compiler | GCC |
+## Technologies Used
 
-## Project Structure
+- **Programming Language:** C
+- **Data Structure:** Doubly Linked List
+- **Compiler:** GCC
+- **Development Environment:** Linux / VS Code
 
-```text
-Arbitrary-Precision-Calculator/
-│
-├── main.c
-├── addition.c
-├── subtraction.c
-├── multiplication.c
-├── division.c
-├── digit_to_list.c
-├── list_operations.c
-├── apc.h
-├── Makefile
-├── README.md
-└── .gitignore
+## Data Structure Used
+
+### Doubly Linked List (DLL)
+
+A Doubly Linked List is used to represent large integers. Each node stores a single digit along with pointers to the previous and next nodes.
+
+### Node Structure
+
+```c
+typedef struct node
+{
+    struct node *prev;
+    int data;
+    struct node *next;
+} Dlist;
 ```
 
-
-## Working Principle
-
-The calculator uses a **Doubly Linked List** to represent large integers.
-
-Each node stores a single digit of the input number. The digits are stored in their original order, with the most significant digit at the head and the least significant digit at the tail.
+### Number Representation
 
 For example, the number `12345` is represented as:
 
 ```text
-HEAD
-  |
-  v
-+---+    +---+    +---+    +---+    +---+
-| 1 |<-->| 2 |<-->| 3 |<-->| 4 |<-->| 5 |
-+---+    +---+    +---+    +---+    +---+
-                                       |
-                                      TAIL
+HEAD                                      TAIL
+  |                                         |
+  v                                         v
+ NULL <- [1] <-> [2] <-> [3] <-> [4] <-> [5] -> NULL
 ```
 
-Each node contains:
+- The head points to the most significant digit.
+- The tail points to the least significant digit.
+- Each node stores one digit.
+- The `prev` and `next` pointers allow traversal in both directions.
 
-- `data` – Stores an individual digit.
-- `prev` – Points to the previous node.
-- `next` – Points to the next node.
+This representation allows the calculator to perform arithmetic operations without depending on the storage capacity of built-in integer data types.
 
-The head and tail pointers allow traversal in both directions, making it convenient to perform arithmetic operations from the least significant digit.
+## Project Structure
 
-## Arithmetic Operations
+```text
+APC/
+│
+├── main.c
+│
+├── addition.c
+├── subtraction.c
+├── multiplication.c
+├── division.c
+│
+├── digit_to_list.c
+├── list_operations.c
+│
+├── apc.h
+├── Makefile
+│
+└── README.md
+```
 
-### 1. Addition
+*The file names are illustrative. Update them to match the actual source files in your repository.*
 
-Addition is performed by traversing both linked lists from tail to head.
+### File Description
+
+| File | Description |
+|---|---|
+| `main.c` | Validates command-line arguments, initializes linked lists, and invokes the appropriate arithmetic operation. |
+| `addition.c` | Implements addition of large integers using carry handling and magnitude subtraction for operands with different signs. |
+| `subtraction.c` | Implements subtraction using borrow handling and handles different operand signs. |
+| `multiplication.c` | Implements multiplication using digit-by-digit multiplication and partial product accumulation. |
+| `division.c` | Implements integer division using repeated subtraction. |
+| `digit_to_list.c` | Converts command-line operands into Doubly Linked Lists and handles operand signs. |
+| `list_operations.c` | Contains linked list utility functions such as insertion, deletion, comparison, and leading-zero removal. |
+| `apc.h` | Contains structure definitions, macros, global variable declarations, and function prototypes. |
+| `Makefile` | Automates compilation of the project. |
+
+## Implementation Details
+
+### 1. Operand Conversion – `digit_to_list()`
+
+The command-line operands are received as strings and converted into Doubly Linked Lists before performing arithmetic operations.
+
+The conversion process involves:
+
+1. Identifying the sign of each operand.
+2. Storing the sign separately using `sign1` and `sign2`.
+3. Validating the operand to ensure that it contains only numeric digits after the optional sign.
+4. Extracting individual digits from the input string.
+5. Inserting each digit at the end of the linked list.
+6. Removing unnecessary leading zeros.
+7. Treating negative zero as positive zero.
+
+For example:
+
+```text
+Input: -001234
+
+Sign: -1
+
+Linked List:
+HEAD -> [1] <-> [2] <-> [3] <-> [4] <- TAIL
+```
+
+The sign is maintained separately, while the linked list stores only the magnitude.
+
+### 2. Addition – `addition()`
+
+Addition is implemented using digit-by-digit addition, starting from the least significant digit.
+
+The implementation uses two functions:
+
+- `addition()` – Handles signed addition.
+- `add_abs()` – Performs addition of the absolute values of two operands.
 
 **Algorithm:**
 
-1. Count the number of digits in both operands.
-2. Equalize their lengths by inserting zeros at the beginning of the shorter number.
-3. Start addition from the least significant digits.
-4. Add corresponding digits along with the carry from the previous operation.
-5. Store the last digit of the sum in the result list.
-6. Calculate the carry for the next position.
-7. Insert the remaining carry, if any.
-8. Remove leading zeros from the result.
+1. Check the signs of both operands.
+2. If both operands have the same sign, perform magnitude addition.
+3. If the signs differ, compare the magnitudes of the operands.
+4. Subtract the smaller magnitude from the larger magnitude.
+5. Determine the result sign based on the operand with the larger magnitude.
+6. If both magnitudes are equal and signs differ, return zero.
+
+**Magnitude Addition (`add_abs()`):**
+
+1. Count the number of digits in both linked lists.
+2. Insert leading zeros into the shorter list to make their lengths equal.
+3. Start traversal from the tail of both lists.
+4. Add corresponding digits along with the carry.
+5. Calculate the result digit using modulo 10.
+6. Calculate the carry using integer division by 10.
+7. Insert each result digit at the beginning of the result list.
+8. Insert the remaining carry, if any.
+9. Remove unnecessary leading zeros.
 
 **Example:**
 
 ```text
-   98765
- + 12345
- -------
-  111110
+    123456789
+  + 987654321
+  -----------
+   1111111110
 ```
 
-### 2. Subtraction
+### 3. Subtraction – `subtraction()`
 
-Subtraction is performed using the borrowing method.
+Subtraction is implemented using digit-by-digit subtraction with borrow handling.
+
+The implementation uses two functions:
+
+- `subtraction()` – Handles signed subtraction.
+- `sub_abs()` – Performs subtraction of absolute values.
 
 **Algorithm:**
 
-1. Compare the two operands to determine the larger number.
-2. Use the larger operand as the first operand when necessary.
-3. Equalize the number of digits by inserting zeros at the beginning.
-4. Start subtraction from the least significant digits.
-5. Reduce the current digit by one if there is a previous borrow.
-6. If the current digit is smaller than the corresponding digit in the second operand, add 10 and set the borrow.
-7. Insert each resulting digit at the beginning of the result list.
-8. Remove leading zeros.
-9. Set the negative sign when the original second operand is larger.
+1. Check the signs of both operands.
+2. If the signs differ, perform magnitude addition.
+3. If the signs are the same, determine the result sign based on the operand magnitudes and the operand order.
+4. Perform magnitude subtraction using the larger operand as the first operand.
+
+**Magnitude Subtraction (`sub_abs()`):**
+
+1. Start traversal from the tail of both linked lists.
+2. Subtract the corresponding digits along with the borrow.
+3. If the result is negative, add 10 to the current digit and set borrow to 1.
+4. Insert the calculated digit at the beginning of the result list.
+5. Continue until all digits of the larger operand are processed.
+6. Remove unnecessary leading zeros.
 
 **Example:**
 
 ```text
-   54321
- - 12345
- -------
-   41976
+    987654321
+  - 123456789
+  -----------
+    864197532
 ```
 
-### 3. Multiplication
+### 4. Multiplication – `multiplication()`
 
-Multiplication is performed using digit-by-digit multiplication with carry handling.
+Multiplication is implemented using digit-by-digit multiplication and partial product accumulation.
+
+The algorithm processes each digit of the second operand and multiplies it with every digit of the first operand.
 
 **Algorithm:**
 
-1. Traverse the operands from right to left.
-2. Multiply the digits and add the carry.
-3. Store the resulting digits in the result list.
-4. Update the carry for subsequent positions.
-5. Combine the partial products to obtain the final result.
+1. Initialize temporary linked lists to store partial products.
+2. Traverse the second operand from right to left.
+3. For each digit, traverse the first operand from right to left.
+4. Multiply the corresponding digits and add the carry.
+5. Calculate the result digit using modulo 10.
+6. Calculate the carry using integer division by 10.
+7. Insert zeros at the end of the partial product to maintain the correct positional value.
+8. Add each partial product to the accumulated result using `add_abs()`.
+9. Repeat until all digits of the second operand are processed.
+10. Remove unnecessary leading zeros.
 
 **Example:**
 
 ```text
-    1234
-  x   12
-  ------
-    2468
-   12340
-  ------
-   14808
+       1234
+     x  125
+     ------
+       6170
+      24680
+     123400
+     ------
+     154250
 ```
 
-### 4. Division
+The sign of the multiplication result is determined by comparing the signs of the two operands. The result is negative when the operand signs differ.
 
-Division is implemented using integer division logic to obtain the quotient.
+### 5. Division – `division()`
+
+Division is implemented using the repeated-subtraction approach, following the manual long-division method.
+
+The algorithm processes the dividend one digit at a time and maintains a running remainder.
 
 **Algorithm:**
 
 1. Check whether the divisor is zero.
-2. Compare the dividend and divisor.
-3. Process the dividend digits to calculate the quotient.
-4. Perform subtraction and comparison as required by the division algorithm.
-5. Store the quotient digits in the result list.
-6. Remove leading zeros from the quotient.
+2. Initialize an empty remainder list.
+3. Bring down the next digit from the dividend into the remainder.
+4. Compare the current remainder with the divisor.
+5. If the remainder is smaller than the divisor, insert zero into the quotient and bring down the next digit.
+6. Otherwise, repeatedly subtract the divisor from the remainder.
+7. Count the number of successful subtractions.
+8. Insert the count as the next quotient digit.
+9. Repeat until all digits of the dividend are processed.
+10. Remove unnecessary leading zeros from the quotient.
+
+The division operation produces an integer quotient. Any fractional portion is discarded.
 
 **Example:**
 
 ```text
-123456 / 123 = 1003
+        102
+      ______
+12  |  1234
+      -12
+       ---
+        03
+        -0
+        --
+         34
+        -24
+         --
+         10
+
+Quotient = 102
 ```
 
-Division produces an integer quotient. The remainder is not displayed unless separately implemented.
+The quotient sign is determined by comparing the signs of the operands. The quotient is negative when the operand signs differ.
+
+## Sign Handling
+
+The calculator maintains operand signs separately using global variables.
+
+| Variable | Purpose |
+|---|---|
+| `sign1` | Stores the sign of the first operand. |
+| `sign2` | Stores the sign of the second operand. |
+| `flag` | Indicates whether the final result is negative. |
+
+The sign of the result is determined according to the arithmetic operation.
+
+| Operation | Sign handling |
+|---|---|
+| Addition | Depends on operand signs and magnitude comparison. |
+| Subtraction | Depends on operand signs, magnitude comparison, and operand order. |
+| Multiplication | Negative when operand signs differ. |
+| Division | Negative when operand signs differ. |
+
+Zero is always treated as a positive result.
 
 ## Compilation
 
-The project uses a **Makefile** to simplify the compilation process.
+Clone the repository:
 
-Open the terminal inside the project directory and execute:
+```bash
+git clone <your-repository-url>
+```
+
+Navigate to the project directory:
+
+```bash
+cd APC
+```
+
+Compile the project using the Makefile:
 
 ```bash
 make
 ```
 
-This compiles the source files and generates the executable.
-
-To remove generated object files and the executable, run:
+Alternatively, compile manually:
 
 ```bash
-make clean
+gcc *.c -o apc
 ```
-
-*Note: The `make clean` command depends on the clean target being defined in the Makefile.*
 
 ## Execution
 
-The calculator accepts three command-line arguments:
+The calculator accepts two operands and an arithmetic operator through command-line arguments.
 
 **Syntax:**
 
 ```bash
-./apc <operand1> <operator> <operand2>
+./apc operand1 operator operand2
 ```
 
-**Examples:**
-
-**Addition**
+### Addition
 
 ```bash
-./apc 123456 + 789012
+./apc 12345678901234567890 + 98765432109876543210
 ```
 
-**Subtraction**
+### Subtraction
 
 ```bash
-./apc 987654 - 123456
+./apc 98765432109876543210 - 12345678901234567890
 ```
 
-**Multiplication**
+### Multiplication
 
 ```bash
-./apc 1234 '*' 12
+./apc 123456789 x 987654321
 ```
 
-**Division**
+### Division
 
 ```bash
-./apc 123456 / 123
+./apc 12341234567899876543212345678 / 123456787654
 ```
 
-*Note: Quoting `*` prevents the shell from interpreting it as a wildcard.*
+### Operations with Negative Numbers
 
-## Sample Outputs
-
-```text
-$ ./apc 123456 + 789012
-
-Head -> 9 -> 1 -> 2 -> 4 -> 6 -> 8 -> Tail
-
-$ ./apc 987654 - 123456
-
-Head -> 8 -> 6 -> 4 -> 1 -> 9 -> 8 -> Tail
-
-$ ./apc 1234 '*' 12
-
-Head -> 1 -> 4 -> 8 -> 0 -> 8 -> Tail
-
-$ ./apc 123456 / 123
-
-Head -> 1 -> 0 -> 0 -> 3 -> Tail
+```bash
+./apc -500 + 200
+./apc -500 - 200
+./apc -50 x 20
+./apc -100 / 5
 ```
 
-*The sample outputs illustrate the result digits in linked-list order. Adjust the formatting to match the actual output of your `print_list()` function.*
+**Note:** Use `x` as the multiplication operator. The implementation also accepts `*` in the operator validation, but `*` may be expanded by the shell unless quoted.
+
+## Sample Test Cases
+
+| Expression | Expected Result |
+|---|---:|
+| `12345 + 67890` | `80235` |
+| `98765 - 12345` | `86420` |
+| `123 x 45` | `5535` |
+| `100 / 5` | `20` |
+| `10 / 3` | `3` |
+| `1234 / 12` | `102` |
+| `-500 + 200` | `-300` |
+| `-500 - 200` | `-700` |
+| `-50 x 20` | `-1000` |
+| `-100 / -5` | `20` |
 
 ## Error Handling
 
-The project includes checks for common input and execution errors:
+The project includes basic input validation and error handling for:
 
 - Invalid number of command-line arguments.
-- Unsupported arithmetic operators.
-- Non-numeric operands.
-- Dynamic memory allocation failures.
+- Invalid arithmetic operators.
+- Non-numeric characters in operands.
+- Missing digits after an optional positive or negative sign.
 - Division by zero.
+- Dynamic memory allocation failures.
+
+## Concepts and Skills Applied
+
+### C Programming
+- Pointers and pointer manipulation
+- Structures
+- Dynamic memory allocation
+- Functions and modular programming
+- Command-line arguments
+- String handling
+- Global variables
+- Memory management
+
+### Data Structures
+- Doubly Linked Lists
+- Forward and backward traversal
+- Node insertion and deletion
+- Linked list comparison
+- Dynamic data representation
+
+### Algorithmic Concepts
+- Digit-by-digit arithmetic
+- Carry and borrow propagation
+- Magnitude comparison
+- Partial product accumulation
+- Repeated-subtraction-based division
+- Signed arithmetic handling
 
 ## Learning Outcomes
 
-Through this project, the following programming concepts were implemented and practiced:
+Through this project, I gained practical experience in:
 
-- Understanding and implementing doubly linked lists.
-- Working with pointers and double pointers.
-- Managing memory dynamically using `malloc()` and `free()`.
-- Performing arithmetic operations without relying on built-in numeric data types for the complete operands.
-- Implementing carry and borrow logic.
-- Comparing large integers.
-- Organizing a C project into multiple source and header files.
-- Handling command-line arguments and validating user inputs.
-- Developing modular and reusable functions.
-- Using a Makefile to automate compilation.
+- Implementing arithmetic operations on large integers using Doubly Linked Lists.
+- Understanding dynamic memory allocation and pointer manipulation.
+- Applying carry and borrow techniques to arithmetic operations.
+- Developing multiplication using partial products.
+- Implementing integer division using repeated subtraction.
+- Handling signed operands and arithmetic edge cases.
+- Organizing a C project into modular source and header files.
+- Improving logical thinking and debugging skills.
 
 ## Future Enhancements
 
-- Support for decimal numbers.
-- Support for negative input operands.
-- Displaying both quotient and remainder during division.
-- Improved input validation and error reporting.
-- Additional arithmetic operations such as modulus and exponentiation.
+- Support for floating-point arithmetic.
+- Optimization of multiplication and division algorithms.
+- Improved memory cleanup and error recovery.
+- Automated testing for arithmetic edge cases.
+- Support for additional mathematical operations.
 
 ## Author
 
 **Anaswara Jathish**
 
 GitHub: [anaswara004](https://github.com/anaswara004)
+
+---
+
+**Project:** Arbitrary Precision Calculator (APC)  
+**Language:** C  
+**Data Structure:** Doubly Linked List  
+**Application Type:** Command-Line Calculator
