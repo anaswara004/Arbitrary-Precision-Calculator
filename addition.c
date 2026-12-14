@@ -1,28 +1,15 @@
 #include "apc.h"
 
-/* |list1| + |list2|  (magnitudes only, signs are NOT looked at) */
+/* |list1| + |list2| */
 int add_abs(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, Dlist **headR,Dlist **tailR)
 {
 	/*Count number of digits in first number*/
-	int count1 = 0; 
-    Dlist *temp = *head1;
-    while(temp)
-    {
-        count1++;
-        temp = temp->next;
-    }
+	int count1 = list_length(*head1);
 
 	/*Count number of digits in second number*/
-	int count2=0;
-    temp = *head2;
-    while(temp)
-    {
-        count2++;
-        temp = temp->next;
-    }
+	int count2 = list_length(*head2);
 
-	/*Insert zeros at the beginning of the first number 
-	until both numbers have equal number of digits*/
+	/*Insert zeros at the beginning of the first number until both numbers have equal number of digits*/
     while(count1 < count2)
     {
         if(dl_insert_first(head1, tail1, 0)==FAILURE)
@@ -32,8 +19,7 @@ int add_abs(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, Dlist **
         count1++;
     }
 
-	/*Insert zeros at the beginning of the second number 
-	until both numbers have equal number of digits*/
+	/*Insert zeros at the beginning of the second number until both numbers have equal number of digits*/
     while(count2 < count1)
     {
         if(dl_insert_first(head2, tail2, 0)==FAILURE)
@@ -43,7 +29,7 @@ int add_abs(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, Dlist **
         count2++;
     }
 
-	/*Initialise temp pointers to last nodes*/
+	/* Initialise temp pointers to rightmost digit of both operands */
 	Dlist *temp1=*tail1;
 	Dlist *temp2=*tail2;
 
@@ -87,31 +73,40 @@ int add_abs(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, Dlist **
 	return SUCCESS;
 }
 
-/* signed addition: uses sign1 / sign2, sets flag if the result is negative */
+
+/* signed addition */
 int addition(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, Dlist **headR,Dlist **tailR)
 {
-	/* same signs : add the magnitudes, keep the sign */
+	/* If both operands have same sign */
 	if(sign1 == sign2)
 	{
+        /* Set result sign according to common sign of both operands */
 		flag = sign1 < 0 ? 1 : 0;
+
+        /* add their absolute values */
 		return add_abs(head1,tail1,head2,tail2,headR,tailR);
 	}
 
-	/* different signs : (bigger magnitude - smaller magnitude), sign of the bigger one.
-	   NOTE: compare BEFORE add_abs pads the lists with zeros */
-	int c = list_compare(*head1,*head2);
 
-	if(c == 0)
+	/* If both operands have different signs : (bigger magnitude - smaller magnitude), sign of the bigger one */
+	
+    /* Compare operands to find which operand has greater magnitude */
+
+    /* If the first operand has the greater or equal magnitude */
+	if( list_compare(*head1,*head2) == 1)
 	{
-		flag = 0;
-		return dl_insert_first(headR,tailR,0);      /* x + (-x) = 0 */
-	}
-	if(c > 0)
-	{
+        /* Set the result sign same as the first operand */
 		flag = sign1 < 0 ? 1 : 0;
+
+        /* Subtract the second operand from the first */
 		return sub_abs(head1,tail1,head2,tail2,headR,tailR);
 	}
 
-	flag = sign2 < 0 ? 1 : 0;
+    /* If the second operand has the greater magnitude */ 
+
+	/* Set the result sign same as the second operand */
+    flag = sign2 < 0 ? 1 : 0;
+
+    /* subtract the first operand from the second */
 	return sub_abs(head2,tail2,head1,tail1,headR,tailR);
 }
