@@ -16,6 +16,7 @@ int multiplication(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, D
 	{
 		temp1=*tail1;
 		carry=0;
+
 		for(int i=0;i<count;i++)
 		{
 			dl_insert_first(&headR2,&tailR2,0);
@@ -53,7 +54,7 @@ int multiplication(Dlist **head1, Dlist **tail1, Dlist **head2, Dlist **tail2, D
 
 		if(count!=0)
 		{  
-			addition(&headR1, &tailR1, &headR2, &tailR2, headR, tailR);
+			add_abs(&headR1, &tailR1, &headR2, &tailR2, headR, tailR);
 		    dl_delete_list(&headR1, &tailR1);
 		    dl_delete_list(&headR2, &tailR2);
 			headR1=*headR;
